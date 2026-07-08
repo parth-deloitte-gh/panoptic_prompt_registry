@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentos-hub-bff"
+version = "0.1.0"
+description = "AgentOS Hub BFF – BigQuery aggregator and Firestore HITL queue"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.27.0",
+    "google-cloud-bigquery>=3.20.0",
+    "google-cloud-firestore>=2.16.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]

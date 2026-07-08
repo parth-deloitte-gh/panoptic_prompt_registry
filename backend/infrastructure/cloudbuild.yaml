@@ -1,0 +1,109 @@
+# AgentOS Cloud Build Pipeline
+# Security-gated build with AST analysis, tests, and vulnerability scanning
+
+steps:
+  # Step 1: Install dependencies from pyproject.toml packages
+  - name: "python:3.11-slim"
+    id: "install-deps"
+    entrypoint: "bash"
+    args:
+      - "-c"
+      - |
+        pip install -e "backend/sdk[dev]" -e backend/cli -e backend/gateway -e backend/hub-bff
+        pip install bandit safety
+
+  # Step 2: Lint with Ruff
+  - name: "python:3.11-slim"
+    id: "lint"
+    entrypoint: "bash"
+    args:
+      - "-c"
+      - |
+        ruff check .
+        ruff format --check .
+    waitFor: ["install-deps"]
+
+  # Step 3: AST Guardrail Analysis
+  - name: "python:3.11-slim"
+    id: "ast-guardrail"
+    entrypoint: "python"
+    args: ["backend/infrastructure/ast_analyzer.py", "--path", "."]
+    waitFor: ["install-deps"]
+
+  # Step 4: Security scanning with Bandit
+  - name: "python:3.11-slim"
+    id: "security-scan"
+    entrypoint: "bash"
+    args:
+      - "-c"
+      - |
+        bandit -r backend/sdk/ backend/cli/ backend/hub-bff/ backend/gateway/ -f json -o bandit-report.json || true
+        bandit -r backend/sdk/ backend/cli/ backend/hub-bff/ backend/gateway/ --severity-level high
+    waitFor: ["install-deps"]
+
+  # Step 5: Dependency vulnerability check
+  - name: "python:3.11-slim"
+    id: "dep-check"
+    entrypoint: "bash"
+    args:
+      - "-c"
+      - |
+        safety check --full-report
+    waitFor: ["install-deps"]
+
+  # Step 6: Unit tests with coverage
+  - name: "python:3.11-slim"
+    id: "unit-tests"
+    entrypoint: "bash"
+    args:
+      - "-c"
+      - |
+        pytest --cov=agentos_sdk --cov=agentos_cli --cov-report=xml --cov-fail-under=80
+    waitFor: ["lint", "ast-guardrail"]
+
+  # Step 7: Build container images
+  - name: "gcr.io/cloud-builders/docker"
+    id: "build-gateway"
+    args:
+      - "build"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/agentos/gateway:${SHORT_SHA}"
+      - "-f"
+      - "backend/gateway/Dockerfile"
+      - "backend/gateway"
+    waitFor: ["unit-tests", "security-scan", "dep-check"]
+
+  - name: "gcr.io/cloud-builders/docker"
+    id: "build-bff"
+    args:
+      - "build"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/agentos/bff:${SHORT_SHA}"
+      - "-f"
+      - "backend/hub-bff/Dockerfile"
+      - "backend/hub-bff"
+    waitFor: ["unit-tests", "security-scan", "dep-check"]
+
+  # Step 8: Push images
+  - name: "gcr.io/cloud-builders/docker"
+    id: "push-gateway"
+    args:
+      - "push"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/agentos/gateway:${SHORT_SHA}"
+    waitFor: ["build-gateway"]
+
+  - name: "gcr.io/cloud-builders/docker"
+    id: "push-bff"
+    args:
+      - "push"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/agentos/bff:${SHORT_SHA}"
+    waitFor: ["build-bff"]
+
+substitutions:
+  _REGION: "us-central1"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: "E2_HIGHCPU_8"
+
+timeout: "1200s"

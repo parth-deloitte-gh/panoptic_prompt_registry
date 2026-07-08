@@ -1,0 +1,26 @@
+Metadata-Version: 2.4
+Name: agentos-sdk
+Version: 0.1.0
+Summary: AgentOS Enterprise SDK – compliance-first agent toolkit for Google Cloud
+Requires-Python: >=3.11
+Requires-Dist: google-adk>=0.1.0
+Requires-Dist: google-cloud-aiplatform[agent_engines]>=1.50.0
+Requires-Dist: google-cloud-dlp>=3.12.0
+Requires-Dist: google-cloud-firestore>=2.16.0
+Requires-Dist: google-cloud-bigquery>=3.20.0
+Requires-Dist: google-cloud-run>=0.10.0
+Requires-Dist: google-cloud-iam>=2.14.0
+Requires-Dist: google-cloud-artifact-registry>=1.11.0
+Requires-Dist: google-cloud-secret-manager>=2.18.0
+Requires-Dist: google-cloud-dataplex>=1.0.0
+Requires-Dist: google-generativeai>=0.4.0
+Requires-Dist: opentelemetry-api>=1.20.0
+Requires-Dist: opentelemetry-sdk>=1.20.0
+Requires-Dist: opentelemetry-exporter-gcp-trace>=1.6.0
+Requires-Dist: pydantic>=2.5.0
+Requires-Dist: python-dotenv>=1.0.0
+Requires-Dist: cloudpickle
+Provides-Extra: dev
+Requires-Dist: pytest>=7.0; extra == "dev"
+Requires-Dist: pytest-cov>=4.0; extra == "dev"
+Requires-Dist: ruff>=0.1.0; extra == "dev"

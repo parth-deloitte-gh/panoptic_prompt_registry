@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: agentos-hub-bff
+Version: 0.1.0
+Summary: AgentOS Hub BFF – BigQuery aggregator and Firestore HITL queue
+Requires-Python: >=3.11
+Requires-Dist: fastapi>=0.110.0
+Requires-Dist: uvicorn[standard]>=0.27.0
+Requires-Dist: google-cloud-bigquery>=3.20.0
+Requires-Dist: google-cloud-firestore>=2.16.0

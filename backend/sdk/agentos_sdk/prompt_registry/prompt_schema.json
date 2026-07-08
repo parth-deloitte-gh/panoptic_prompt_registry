@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AgentOS System Prompt Schema",
+  "description": "Firestore document schema for enterprise agent system prompts",
+  "type": "object",
+  "required": ["agent_id", "version", "system_prompt", "metadata"],
+  "properties": {
+    "agent_id": {
+      "type": "string",
+      "description": "Unique identifier for the agent",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "version": {
+      "type": "integer",
+      "description": "Schema version for prompt evolution tracking",
+      "minimum": 1
+    },
+    "system_prompt": {
+      "type": "string",
+      "description": "The system instruction for the agent",
+      "maxLength": 32000
+    },
+    "persona": {
+      "type": "object",
+      "description": "Agent persona configuration",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "tone": {
+          "type": "string",
+          "enum": ["professional", "friendly", "technical", "concise"]
+        }
+      }
+    },
+    "guardrails": {
+      "type": "object",
+      "description": "Compliance and safety guardrails",
+      "properties": {
+        "max_tokens": { "type": "integer", "default": 4096 },
+        "temperature": { "type": "number", "minimum": 0, "maximum": 2, "default": 0.7 },
+        "blocked_topics": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "require_hitl": {
+          "type": "boolean",
+          "description": "Whether actions require human-in-the-loop approval",
+          "default": false
+        },
+        "pii_redaction": {
+          "type": "boolean",
+          "description": "Enable Cloud DLP PII redaction",
+          "default": true
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "description": "List of tool references this agent can invoke",
+      "items": {
+        "type": "object",
+        "required": ["tool_id", "type"],
+        "properties": {
+          "tool_id": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["openapi", "function", "retrieval"]
+          },
+          "config": { "type": "object" }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["created_by", "created_at"],
+      "properties": {
+        "created_by": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "team": { "type": "string" },
+        "classification": {
+          "type": "string",
+          "enum": ["public", "internal", "confidential", "restricted"],
+          "default": "internal"
+        }
+      }
+    }
+  }
+}

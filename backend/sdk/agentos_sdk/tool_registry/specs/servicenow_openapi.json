@@ -1,0 +1,228 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ServiceNow REST API (AgentOS Subset)",
+    "description": "Subset of ServiceNow Table API operations available to AgentOS agents",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{instance}.service-now.com/api/now",
+      "variables": {
+        "instance": {
+          "description": "Your ServiceNow instance name",
+          "default": "your-instance"
+        }
+      }
+    }
+  ],
+  "paths": {
+    "/table/{tableName}": {
+      "get": {
+        "operationId": "getRecords",
+        "summary": "Retrieve records from a table",
+        "parameters": [
+          {
+            "name": "tableName",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Table name (e.g., incident, change_request)"
+          },
+          {
+            "name": "sysparm_query",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Encoded query string"
+          },
+          {
+            "name": "sysparm_limit",
+            "in": "query",
+            "schema": { "type": "integer", "default": 20 },
+            "description": "Maximum records to return"
+          },
+          {
+            "name": "sysparm_fields",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Comma-separated list of fields to return"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordList"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createRecord",
+        "summary": "Create a new record in a table",
+        "parameters": [
+          {
+            "name": "tableName",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Record created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/table/{tableName}/{sys_id}": {
+      "get": {
+        "operationId": "getRecord",
+        "summary": "Get a single record by sys_id",
+        "parameters": [
+          {
+            "name": "tableName",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "sys_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Record details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateRecord",
+        "summary": "Update an existing record",
+        "parameters": [
+          {
+            "name": "tableName",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "sys_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Record updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RecordList": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Record" }
+          }
+        }
+      },
+      "Record": {
+        "type": "object",
+        "properties": {
+          "sys_id": { "type": "string" },
+          "number": { "type": "string" },
+          "short_description": { "type": "string" },
+          "description": { "type": "string" },
+          "state": { "type": "string" },
+          "priority": { "type": "string" },
+          "assigned_to": { "type": "string" },
+          "sys_created_on": { "type": "string", "format": "date-time" },
+          "sys_updated_on": { "type": "string", "format": "date-time" }
+        }
+      },
+      "RecordInput": {
+        "type": "object",
+        "properties": {
+          "short_description": { "type": "string" },
+          "description": { "type": "string" },
+          "priority": { "type": "string" },
+          "assigned_to": { "type": "string" },
+          "category": { "type": "string" }
+        }
+      }
+    },
+    "securitySchemes": {
+      "basicAuth": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "ServiceNow username and password"
+      },
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://{instance}.service-now.com/oauth_token.do",
+            "scopes": {}
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    { "basicAuth": [] }
+  ]
+}

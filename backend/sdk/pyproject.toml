@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentos-sdk"
+version = "0.1.0"
+description = "AgentOS Enterprise SDK – compliance-first agent toolkit for Google Cloud"
+requires-python = ">=3.11"
+dependencies = [
+    "google-adk>=0.1.0",
+    "google-cloud-aiplatform[agent_engines]>=1.50.0",
+    "google-cloud-dlp>=3.12.0",
+    "google-cloud-firestore>=2.16.0",
+    "google-cloud-bigquery>=3.20.0",
+    "google-cloud-run>=0.10.0",
+    "google-cloud-iam>=2.14.0",
+    "google-cloud-artifact-registry>=1.11.0",
+    "google-cloud-secret-manager>=2.18.0",
+    "google-cloud-dataplex>=1.0.0",
+    "google-generativeai>=0.4.0",
+    "opentelemetry-api>=1.20.0",
+    "opentelemetry-sdk>=1.20.0",
+    "opentelemetry-exporter-gcp-trace>=1.6.0",
+    "pydantic>=2.5.0",
+    "python-dotenv>=1.0.0",
+    "cloudpickle",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "ruff>=0.1.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agentos_sdk*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=agentos_sdk.prompt_registry --cov-report=term-missing --cov-fail-under=80"

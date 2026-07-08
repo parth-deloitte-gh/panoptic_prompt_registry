@@ -1,0 +1,208 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Jira Cloud REST API (AgentOS Subset)",
+    "description": "Subset of Jira Cloud API operations available to AgentOS agents",
+    "version": "3.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{domain}.atlassian.net/rest/api/3",
+      "variables": {
+        "domain": {
+          "description": "Your Jira Cloud domain",
+          "default": "your-domain"
+        }
+      }
+    }
+  ],
+  "paths": {
+    "/issue": {
+      "post": {
+        "operationId": "createIssue",
+        "summary": "Create a new Jira issue",
+        "description": "Creates an issue or a sub-task from a JSON representation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Issue created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedIssue"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/issue/{issueIdOrKey}": {
+      "get": {
+        "operationId": "getIssue",
+        "summary": "Get issue details",
+        "parameters": [
+          {
+            "name": "issueIdOrKey",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Issue details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Issue"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateIssue",
+        "summary": "Update an existing issue",
+        "parameters": [
+          {
+            "name": "issueIdOrKey",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Issue updated successfully" }
+        }
+      }
+    },
+    "/search": {
+      "post": {
+        "operationId": "searchIssues",
+        "summary": "Search for issues using JQL",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jql": { "type": "string" },
+                  "maxResults": { "type": "integer", "default": 50 },
+                  "fields": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "IssueCreateRequest": {
+        "type": "object",
+        "required": ["fields"],
+        "properties": {
+          "fields": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "object",
+                "properties": { "key": { "type": "string" } }
+              },
+              "summary": { "type": "string" },
+              "description": { "type": "string" },
+              "issuetype": {
+                "type": "object",
+                "properties": { "name": { "type": "string" } }
+              },
+              "priority": {
+                "type": "object",
+                "properties": { "name": { "type": "string" } }
+              }
+            }
+          }
+        }
+      },
+      "IssueUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "fields": { "type": "object" }
+        }
+      },
+      "CreatedIssue": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "key": { "type": "string" },
+          "self": { "type": "string", "format": "uri" }
+        }
+      },
+      "Issue": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "key": { "type": "string" },
+          "fields": { "type": "object" }
+        }
+      },
+      "SearchResults": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer" },
+          "issues": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Issue" }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "basicAuth": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "Email and API token as basic auth"
+      }
+    }
+  },
+  "security": [
+    { "basicAuth": [] }
+  ]
+}
